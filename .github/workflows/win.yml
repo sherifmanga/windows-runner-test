@@ -1,0 +1,40 @@
+name: windows-runner-test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  probe:
+    name: prove-it-is-windows
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - name: Print Windows facts
+        shell: pwsh
+        run: |
+          Write-Host "===== WINDOWS VERSION ====="
+          $os = Get-CimInstance Win32_OperatingSystem
+          Write-Host ("Caption          : " + $os.Caption)
+          Write-Host ("Version          : " + $os.Version)
+          Write-Host ("BuildNumber      : " + $os.BuildNumber)
+          Write-Host ("Architecture     : " + $os.OSArchitecture)
+          Write-Host ("OSVersion (CLR)  : " + [System.Environment]::OSVersion.VersionString)
+          Write-Host ("cmd ver          : " + (cmd /c ver))
+          Write-Host "===== RUNNER ====="
+          Write-Host ("RUNNER_NAME      : " + $env:RUNNER_NAME)
+          Write-Host ("RUNNER_OS        : " + $env:RUNNER_OS)
+          Write-Host ("RUNNER_ARCH      : " + $env:RUNNER_ARCH)
+          Write-Host ("ImageOS          : " + $env:ImageOS)
+          Write-Host ("ImageVersion     : " + $env:ImageVersion)
+          Write-Host ("Computer name    : " + $env:COMPUTERNAME)
+          Write-Host "===== POWERSHELL ====="
+          Write-Host ("PSVersion        : " + $PSVersionTable.PSVersion.ToString())
+          Write-Host ("PSEdition        : " + $PSVersionTable.PSEdition)
+          Write-Host "===== DATE ====="
+          Write-Host ("Now (local)      : " + (Get-Date -Format "yyyy-MM-dd HH:mm:ss K"))
+          Write-Host ("Now (UTC)        : " + (Get-Date).ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss"))
+          Write-Host "===== ROOT DIRECTORY ====="
+          Get-ChildItem C:\ | Select-Object Mode, Name | Format-Table -AutoSize | Out-String | Write-Host
+          Write-Host "===== DONE ====="
